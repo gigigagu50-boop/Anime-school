@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>After School</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#fff;font-family:system-ui,Arial;overflow:hidden;touch-action:none}
+#game{width:100vw;height:100dvh;display:flex;flex-direction:column;padding:8px;gap:7px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:2px}
+canvas{width:100%;flex:1;min-height:0;border:1px solid #65758d;border-radius:10px;background:#28354b}
+.hud{display:flex;justify-content:space-between;font-size:12px;color:#dce6f4}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.group{display:flex;gap:7px}
+button{background:#263c59;color:white;border:1px solid #7288a4;border-radius:11px;min-width:54px;min-height:47px;padding:8px 12px;font-weight:800;font-size:13px}
+button:active{background:#52739a;transform:scale(.96)}
+#story{position:absolute;left:4%;bottom:90px;width:92%;padding:12px;background:#111b2bee;border:1px solid #b2c3dc;border-radius:10px;font-size:14px;display:none}
+#story strong{display:block;color:#9fc7ff;font-size:11px;margin-bottom:5px}
+#story button{float:right;min-height:34px}
+#start{position:absolute;inset:0;background:#0b1222dd;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.panel{background:#19263a;border:1px solid #8296b2;border-radius:15px;padding:24px;max-width:380px;width:100%}
+.panel h1{font-size:clamp(26px,7vw,44px);margin:0 0 8px;letter-spacing:2px}
+.panel p{color:#c5d3e6;font-size:13px;line-height:1.5}
+.primary{background:#315d8c;min-width:150px}
+@media(min-width:700px){#game{max-width:1100px;margin:auto}.controls button{min-width:76px}}
+</style>
+</head>
+<body>
+<div id="game">
+<header><b>AFTER SCHOOL</b><span id="phase">EPISODE 01 · CERITA</span></header>
+<canvas id="screen" width="960" height="540"></canvas>
+<div class="hud"><span id="mission">Misi: Mulai cerita</span><span id="health">REN ♥ ♥ ♥</span><span id="foe">KAI ♥ ♥ ♥</span></div>
+<div class="controls">
+ <div class="group"><button id="left">◀</button><button id="right">▶</button></div>
+ <div class="group"><button id="hit">⚔ SERANG</button><button id="evade">↗ HINDAR</button></div>
+</div>
+<div id="story"><strong id="speaker">NARATOR</strong><span id="words"></span><button id="next">LANJUT ▶</button></div>
+<div id="start"><div class="panel"><small>ORIGINAL 2D ANIME GAME</small><h1>AFTER SCHOOL</h1><p>Satu sore. Satu tantangan. Satu rival.<br>Game cerita dan pertarungan 2D.</p><button class="primary" id="begin">MULAI CERITA ▶</button></div></div>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('screen'),c=canvas.getContext('2d'),$=id=>document.getElementById(id);
+let state='title',x=150,enemy=760,hp=3,ehp=3,attack=0,dodge=0,shake=0,frame=0,idx=0,keys={l:false,r:false},sparks=[];
+const script=[
+['NARATOR','Bel pulang berbunyi. Koridor sekolah mulai sepi.'],
+['REN','Akhirnya selesai juga hari ini.'],
+['NARATOR','Seseorang menunggu di dekat tangga.'],
+['KAI','Ren. Katanya kamu jago berkelahi? Buktikan.'],
+['REN','Aku tidak mencari masalah.'],
+['KAI','Kalau begitu, jangan sampai kalah.']
+];
+function say(){if(idx>=script.length){$('story').style.display='none';state='walk';$('phase').textContent='EKSPLORASI';$('mission').textContent='Misi: Dekati Kai';return}
+$('speaker').textContent=script[idx][0];$('words').textContent=script[idx][1];$('story').style.display='block'}
+$('begin').onclick=()=>{state='story';$('start').style.display='none';idx=0;say()};
+$('next').onclick=()=>{if(state==='story'){idx++;say()}else if(state==='end')location.reload()};
+function person(px, rival, action){
+c.save();c.translate(px,420);if(action)c.rotate(-.12);
+c.fillStyle='#0005';c.beginPath();c.ellipse(0,0,34,9,0,0,7);c.fill();
+c.fillStyle=rival?'#633044':'#263e5d';c.fillRect(-18,-72,36,66);
+c.fillStyle='#e8e9eb';c.fillRect(-16,-70,32,8);c.fillStyle='#a9b8c8';c.fillRect(-4,-62,8,30);
+c.fillStyle='#171d2b';c.fillRect(-16,-8,12,8);c.fillRect(5,-8,12,8);
+c.fillStyle='#e9c2a8';c.beginPath();c.ellipse(0,-94,21,25,0,0,7);c.fill();
+c.fillStyle=rival?'#4c2633':'#202b3b';c.fillRect(-21,-109,42,13);c.fillRect(-22,-101,9,17);c.fillRect(-12,-115,15,14);c.fillRect(3,-112,17,13);
+c.fillStyle='#273248';c.fillRect(-12,-95,5,2);c.fillRect(8,-95,5,2);
+c.restore()}
+function background(){
+let g=c.createLinearGradient(0,0,0,540);g.addColorStop(0,'#617a9d');g.addColorStop(.65,'#d6a28e');g.addColorStop(1,'#e9bc91');c.fillStyle=g;c.fillRect(0,0,960,540);
+c.fillStyle='#29364e';c.fillRect(0,0,960,75);
+for(let i=0;i<5;i++){let a=35+i*195;c.fillStyle='#34445d';c.fillRect(a,105,145,155);c.fillStyle='#b9c9d7';c.fillRect(a+8,113,129,139);c.fillStyle='#536981';c.fillRect(a+68,113,5,139)}
+c.fillStyle='#344057';c.fillRect(0,273,960,16);c.fillStyle='#a4a2a5';c.fillRect(0,289,960,251);
+for(let i=0;i<11;i++){c.strokeStyle='#85858d';c.lineWidth=2;c.beginPath();c.moveTo(i*100-20,540);c.lineTo(460+(i-5)*24,289);c.stroke()}
+}
+function render(){
+c.clearRect(0,0,960,540);c.save();if(shake>0){c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake*=.8}
+background();
+if(state!=='title'){person(x,false,attack>0);person(enemy,true,state==='fight'&&ehp<3)}
+if(state==='fight'){c.fillStyle='#fff';c.font='bold 17px system-ui';c.fillText('REN',40,28);c.fillText('KAI',690,28);c.fillStyle='#30384b';c.fillRect(40,38,240,12);c.fillRect(680,38,240,12);c.fillStyle='#91c9a0';c.fillRect(40,38,240*hp/3,12);c.fillStyle='#ce7180';c.fillRect(680,38,240*ehp/3,12)}
+sparks.forEach(p=>{c.fillStyle='#ffe4a0';c.fillRect(p.x,p.y,5,5);p.x+=p.vx;p.y+=p.vy;p.life--});sparks=sparks.filter(p=>p.life>0);
+c.restore()}
+function attackNow(){if(state!=='fight'||attack||dodge)return;attack=18;if(Math.abs(x-enemy)<155){ehp--;shake=8;for(let i=0;i<14;i++)sparks.push({x:enemy,y:320,vx:(Math.random()-.5)*8,vy:(Math.random()-.5)*8,life:22});$('foe').textContent='KAI '+'♥ '.repeat(ehp)+'♡ '.repeat(3-ehp);if(ehp<=0)end(true)}else $('mission').textContent='Dekati Kai dulu!'}
+function end(win){state='end';$('phase').textContent='SELESAI';$('mission').textContent=win?'Misi selesai!':'Coba lagi!';$('speaker').textContent=win?'NARATOR':'REN';$('words').textContent=win?'Kai mundur. “Sepertinya kita belum selesai, Ren.” Pertarungan hari ini berakhir.':'Kali ini aku kalah. Aku akan berlatih lagi.';$('next').textContent='ULANGI ↻';$('story').style.display='block'}
+$('hit').onclick=attackNow;$('evade').onclick=()=>{if(state==='fight'&&!dodge){dodge=25}};
+function bind(id,key){let b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false))}
+bind('left','l');bind('right','r');
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.l=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.r=true;if(e.key.toLowerCase()==='j')attackNow();if(e.key.toLowerCase()==='k')$('evade').click();if(e.key===' '&&state==='story')$('next').click()});
+window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.l=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.r=false});
+function loop(){frame++;if(state==='walk'||state==='fight'){if(keys.l)x=Math.max(35,x-3.5);if(keys.r)x=Math.min(900,x+3.5);if(state==='walk'&&Math.abs(x-enemy)<110){state='fight';$('phase').textContent='DUEL';$('mission').textContent='Misi: Hadapi Kai'}if(state==='fight'&&frame%115===0&&dodge<=0&&Math.abs(x-enemy)<150){hp--;shake=6;$('health').textContent='REN '+'♥ '.repeat(hp)+'♡ '.repeat(3-hp);if(hp<=0)end(false)}if(attack)attack--;if(dodge)dodge--}
+render();requestAnimationFrame(loop)}
+loop();
+})();
+</script>
+</body>
+</html>
